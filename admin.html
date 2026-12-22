@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraHome — Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAFAFA; color: #111827; }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gray-900 text-white flex items-center justify-center font-bold text-sm">AH</div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-none">AuraHome Admin</h1>
+                    <p class="text-xs text-gray-500 mt-0.5">Operations &amp; Concierge Control (Live Demo)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-xs font-medium px-3.5 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition">
+                    View Live Site &rarr;
+                </a>
+                <button onclick="renderAll()" class="text-xs font-medium px-3.5 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-800 transition">
+                    Refresh Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Bookings</p>
+                <p id="kpi-bookings" class="text-3xl font-bold mt-2">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Revenue</p>
+                <p id="kpi-revenue" class="text-3xl font-bold mt-2">₹0</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Active AMC Members</p>
+                <p id="kpi-members" class="text-3xl font-bold mt-2">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-gray-200">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Pending Claims</p>
+                <p id="kpi-claims" class="text-3xl font-bold mt-2 text-amber-600">0</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2 border-b border-gray-200 mb-6 overflow-x-auto">
+            <button onclick="switchTab('bookings')" id="tab-bookings" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-gray-900 text-gray-900">Bookings</button>
+            <button onclick="switchTab('quotes')" id="tab-quotes" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-900">AI Photo Quotes</button>
+            <button onclick="switchTab('memberships')" id="tab-memberships" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-900">AMC Memberships</button>
+            <button onclick="switchTab('warranties')" id="tab-warranties" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-900">Warranty Claims</button>
+        </div>
+
+        <!-- Tab Panels -->
+        <section id="panel-bookings" class="tab-panel bg-white rounded-2xl border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Ref &amp; Type</th>
+                            <th class="px-5 py-3.5">Customer &amp; Address</th>
+                            <th class="px-5 py-3.5">Services &amp; Prefs</th>
+                            <th class="px-5 py-3.5">Slot &amp; OTPs</th>
+                            <th class="px-5 py-3.5">Amount</th>
+                            <th class="px-5 py-3.5">Status</th>
+                            <th class="px-5 py-3.5 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-bookings" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="panel-quotes" class="tab-panel hidden bg-white rounded-2xl border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Detected Issue</th>
+                            <th class="px-5 py-3.5">Estimated Range</th>
+                            <th class="px-5 py-3.5">Recommended Service</th>
+                            <th class="px-5 py-3.5">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-quotes" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="panel-memberships" class="tab-panel hidden bg-white rounded-2xl border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Member</th>
+                            <th class="px-5 py-3.5">Plan</th>
+                            <th class="px-5 py-3.5">Price</th>
+                            <th class="px-5 py-3.5">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-memberships" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="panel-warranties" class="tab-panel hidden bg-white rounded-2xl border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Original Service</th>
+                            <th class="px-5 py-3.5">Issue Note</th>
+                            <th class="px-5 py-3.5">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-warranties" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Seed 1 sample booking on first visit so HR sees a populated dashboard immediately
+        if (!localStorage.getItem('aurahome_bookings')) {
+            localStorage.setItem('aurahome_bookings', JSON.stringify([{
+                id: 1001,
+                booking_ref: 'AH-DEMO01',
+                customer_name: 'Aarav Mehta',
+                customer_phone: '+91 98765 43210',
+                address: 'Sector 13, Gandhinagar',
+                services: [{ name: 'AC Deep Jet Service', qty: 1 }],
+                total_amount: 899,
+                booking_type: 'express',
+                scheduled_slot: 'Today, 4:30 PM',
+                preferences: ['Shoe covers', 'No doorbell'],
+                start_otp: '4821',
+                end_otp: '9034',
+                status: 'Pro Assigned',
+                created_at: new Date().toISOString()
+            }]));
+        }
+
+        const getStore = (k) => JSON.parse(localStorage.getItem(k) || '[]');
+        const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+        function updateStatus(key, id, newStatus) {
+            const list = getStore(key).map(item => item.id === id ? { ...item, status: newStatus } : item);
+            setStore(key, list);
+            renderAll();
+        }
+
+        function deleteBooking(id) {
+            if (!confirm('Delete this booking?')) return;
+            setStore('aurahome_bookings', getStore('aurahome_bookings').filter(b => b.id !== id));
+            renderAll();
+        }
+
+        function formatList(arr) {
+            if (!Array.isArray(arr) || !arr.length) return '<span class="text-gray-400 text-xs">None</span>';
+            return arr.map(x => typeof x === 'object' ? `${x.name || x.title || 'Service'}${x.qty ? ` (x${x.qty})` : ''}` : x).join(', ');
+        }
+
+        function renderAll() {
+            const bookings = getStore('aurahome_bookings');
+            const quotes = getStore('aurahome_ai_quotes');
+            const members = getStore('aurahome_memberships');
+            const claims = getStore('aurahome_warranty_claims');
+
+            document.getElementById('kpi-bookings').textContent = bookings.length;
+            document.getElementById('kpi-revenue').textContent = '₹' + bookings.reduce((s, b) => s + Number(b.total_amount || 0), 0).toLocaleString('en-IN');
+            document.getElementById('kpi-members').textContent = members.filter(m => m.status === 'Active').length;
+            document.getElementById('kpi-claims').textContent = claims.filter(c => c.status === 'Pending').length;
+
+            document.getElementById('tbody-bookings').innerHTML = bookings.length ? bookings.map(b => `
+                <tr class="hover:bg-gray-50/60">
+                    <td class="px-5 py-4 align-top">
+                        <div class="font-semibold">${b.booking_ref}</div>
+                        <span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-gray-100 text-gray-700 uppercase">${b.booking_type}</span>
+                    </td>
+                    <td class="px-5 py-4 align-top">
+                        <div class="font-medium">${b.customer_name}</div>
+                        <div class="text-xs text-gray-500">${b.customer_phone}</div>
+                        <div class="text-xs text-gray-500 mt-1">${b.address}</div>
+                    </td>
+                    <td class="px-5 py-4 align-top max-w-xs">
+                        <div class="text-xs font-medium">${formatList(b.services)}</div>
+                        <div class="text-[11px] text-gray-500 mt-1"><b>Prefs:</b> ${formatList(b.preferences)}</div>
+                    </td>
+                    <td class="px-5 py-4 align-top">
+                        <div class="text-xs font-medium">${b.scheduled_slot}</div>
+                        <div class="flex gap-1.5 mt-1.5">
+                            <span class="px-2 py-0.5 text-[11px] bg-blue-50 text-blue-700 rounded font-mono">Start: ${b.start_otp}</span>
+                            <span class="px-2 py-0.5 text-[11px] bg-emerald-50 text-emerald-700 rounded font-mono">End: ${b.end_otp}</span>
+                        </div>
+                    </td>
+                    <td class="px-5 py-4 align-top font-semibold">₹${Number(b.total_amount).toLocaleString('en-IN')}</td>
+                    <td class="px-5 py-4 align-top">
+                        <select onchange="updateStatus('aurahome_bookings', ${b.id}, this.value)" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
+                            ${['Confirmed', 'Pro Assigned', 'On the Way', 'Completed'].map(st => `<option ${b.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="px-5 py-4 align-top text-right">
+                        <button onclick="deleteBooking(${b.id})" class="text-xs text-red-600 hover:text-red-800 font-medium">Delete</button>
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="7" class="px-5 py-10 text-center text-gray-400">No bookings yet.</td></tr>';
+
+            document.getElementById('tbody-quotes').innerHTML = quotes.length ? quotes.map(q => `
+                <tr><td class="px-5 py-4 font-medium">${q.detected_issue}</td><td class="px-5 py-4 text-emerald-700 font-semibold">${q.estimated_range}</td><td class="px-5 py-4">${q.recommended_service}</td><td class="px-5 py-4 text-xs text-gray-500">${new Date(q.created_at).toLocaleString()}</td></tr>
+            `).join('') : '<tr><td colspan="4" class="px-5 py-10 text-center text-gray-400">No AI photo quotes yet.</td></tr>';
+
+            document.getElementById('tbody-memberships').innerHTML = members.length ? members.map(m => `
+                <tr><td class="px-5 py-4 font-medium">${m.customer_name}</td><td class="px-5 py-4">${m.plan_name}</td><td class="px-5 py-4 font-semibold">₹${m.price}</td><td class="px-5 py-4">
+                    <select onchange="updateStatus('aurahome_memberships', ${m.id}, this.value)" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
+                        <option ${m.status === 'Active' ? 'selected' : ''}>Active</option><option ${m.status === 'Expired' ? 'selected' : ''}>Expired</option>
+                    </select>
+                </td></tr>
+            `).join('') : '<tr><td colspan="4" class="px-5 py-10 text-center text-gray-400">No AMC memberships yet.</td></tr>';
+
+            document.getElementById('tbody-warranties').innerHTML = claims.length ? claims.map(c => `
+                <tr><td class="px-5 py-4 font-medium">${c.original_service}</td><td class="px-5 py-4 text-gray-600">${c.issue_note}</td><td class="px-5 py-4">
+                    <select onchange="updateStatus('aurahome_warranty_claims', ${c.id}, this.value)" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
+                        ${['Pending', 'Scheduled', 'Resolved'].map(st => `<option ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                </td></tr>
+            `).join('') : '<tr><td colspan="3" class="px-5 py-10 text-center text-gray-400">No warranty claims yet.</td></tr>';
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('border-gray-900', 'text-gray-900', 'font-semibold');
+                b.classList.add('border-transparent', 'text-gray-500', 'font-medium');
+            });
+            document.getElementById('panel-' + tabName).classList.remove('hidden');
+            const active = document.getElementById('tab-' + tabName);
+            active.classList.remove('border-transparent', 'text-gray-500', 'font-medium');
+            active.classList.add('border-gray-900', 'text-gray-900', 'font-semibold');
+        }
+
+        renderAll();
+    </script>
+</body>
+</html>
