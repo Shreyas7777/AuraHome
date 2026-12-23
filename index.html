@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraHome — Luxury Home Services &amp; Concierge</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            alabaster: '#FAFAFA',
+            obsidian: '#111827',
+            gold: {
+              DEFAULT: '#B48A3E',
+              light: '#D4B06A',
+              soft: '#FBF7EE',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-alabaster text-obsidian min-h-screen pb-24 lg:pb-12 selection:bg-gold/20 selection:text-obsidian">
+
+  <header id="main-header" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-200 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-3">
+
+        <div class="flex items-center gap-4 md:gap-6">
+          <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 group focus:outline-none">
+            <div class="w-9 h-9 rounded-xl bg-obsidian text-white flex items-center justify-center shadow-sm group-hover:bg-gold transition-colors">
+              <i data-lucide="sparkles" class="w-4 h-4 text-gold-light group-hover:text-white"></i>
+            </div>
+            <div class="text-left">
+              <span class="font-serif text-xl font-semibold tracking-tight text-obsidian block leading-none">AuraHome</span>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-gray-500 font-medium">Concierge</span>
+            </div>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-1.5 pl-4 border-l border-gray-200">
+            <i data-lucide="map-pin" class="w-4 h-4 text-gold"></i>
+            <select id="location-select" onchange="handleLocationChange(this.value)" class="bg-transparent text-sm font-medium text-obsidian focus:outline-none cursor-pointer pr-1">
+              <option value="Gandhinagar" selected>Gandhinagar, GJ</option>
+              <option value="Ahmedabad">Ahmedabad, GJ</option>
+              <option value="Mumbai">Mumbai, MH</option>
+              <option value="Bengaluru">Bengaluru, KA</option>
+            </select>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-1 bg-gray-100/80 p-1 rounded-xl border border-gray-200/70">
+          <button type="button" onclick="switchTab('home')" data-nav="home" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Home</button>
+          <button type="button" onclick="switchTab('services')" data-nav="services" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Services</button>
+          <button type="button" onclick="switchTab('tracker')" data-nav="tracker" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+            Live Tracker
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          </button>
+          <button type="button" onclick="switchTab('vault')" data-nav="vault" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">Service Vault</button>
+          <button type="button" onclick="switchTab('membership')" data-nav="membership" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+            <i data-lucide="crown" class="w-3.5 h-3.5 text-gold"></i>
+            Membership
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <button type="button" id="express-toggle-btn" onclick="toggleExpressMode()" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-all text-xs sm:text-sm font-medium shadow-sm">
+            <span id="express-icon-wrap" class="flex items-center justify-center w-5 h-5 rounded-full bg-gray-100 text-gray-600 transition-colors">
+              <i data-lucide="zap" class="w-3 h-3"></i>
+            </span>
+            <span class="hidden sm:inline">Express 45-Min</span>
+            <span class="sm:hidden">45m</span>
+            <div id="express-switch-track" class="w-8 h-4 rounded-full bg-gray-200 p-0.5 transition-colors flex items-center">
+              <div id="express-switch-thumb" class="w-3 h-3 rounded-full bg-white shadow-sm transform transition-transform"></div>
+            </div>
+          </button>
+
+          <button type="button" onclick="openCartDrawer()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-obsidian text-white hover:bg-gray-800 transition-all shadow-sm">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span class="hidden sm:inline text-sm font-medium">Cart</span>
+            <span id="cart-badge" class="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-gold text-white text-xs font-semibold flex items-center justify-center">0</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="express-banner" class="hidden bg-obsidian text-white border-t border-amber-500/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">
+            <i data-lucide="zap" class="w-3 h-3"></i> EXPRESS 45-MIN ACTIVE
+          </span>
+          <span class="text-gray-300">Showing rapid-dispatch verified pros near <strong id="express-city-label" class="text-white">Gandhinagar</strong>. Guaranteed 45-min arrival.</span>
+        </div>
+        <span class="text-amber-300 font-medium">Transparent Express Fee: ₹199</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
+
+    <section id="tab-home" class="tab-section space-y-12">
+
+      <div id="hero-card" class="relative overflow-hidden rounded-3xl bg-white border border-gray-200 p-6 sm:p-10 lg:p-12 transition-all duration-300">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span id="hero-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-soft border border-gold/25 text-gold text-xs font-semibold tracking-wide uppercase">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Verified Pros · Upfront Pricing
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
+                No Hidden Fees
+              </span>
+            </div>
+
+            <h1 id="hero-headline" class="font-serif text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight text-obsidian leading-[1.1]">
+              Elevated home care, <span class="italic text-gold">effortlessly</span> orchestrated.
+            </h1>
+
+            <p id="hero-subtext" class="text-gray-600 text-base sm:text-lg max-w-xl leading-relaxed">
+              Book background-verified specialists for AC repair, deep cleaning, salon rituals, and plumbing—backed by a 60-day digital warranty.
+            </p>
+
+            <div class="relative max-w-xl">
+              <div class="flex items-center bg-alabaster border border-gray-200 rounded-2xl p-1.5 focus-within:border-obsidian focus-within:ring-2 focus-within:ring-obsidian/5 transition-all">
+                <i data-lucide="search" class="w-5 h-5 text-gray-400 ml-3"></i>
+                <input
+                  id="home-search-input"
+                  type="text"
+                  oninput="handleHomeSearch(this.value)"
+                  placeholder="Search 'AC Gas Refill', 'Deep Cleaning', 'Plumber'..."
+                  class="w-full bg-transparent px-3 py-2.5 text-sm text-obsidian placeholder-gray-400 focus:outline-none"
+                />
+                <button type="button" onclick="executeHomeSearch()" class="px-5 py-2.5 rounded-xl bg-obsidian text-white text-sm font-medium hover:bg-gray-800 transition-colors shrink-0">
+                  Explore
+                </button>
+              </div>
+              <div id="home-search-results" class="hidden absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-2xl shadow-xl z-30 overflow-hidden divide-y divide-gray-100"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-6 pt-2 text-sm text-gray-500">
+              <div class="flex items-center gap-2">
+                <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+                <span><strong class="text-obsidian">4.92</strong> avg rating</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-obsidian"></i>
+                <span><strong class="text-obsidian">30-min</strong> precision slots</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="award" class="w-4 h-4 text-obsidian"></i>
+                <span><strong class="text-obsidian">Up to 90-day</strong> warranty</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-obsidian text-white p-6 sm:p-7 relative overflow-hidden border border-gray-800 shadow-lg">
+              <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gold/20 blur-2xl pointer-events-none"></div>
+              <div class="relative z-10 space-y-5">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-gold-light text-xs font-semibold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Diagnostics
+                  </span>
+                  <span class="text-xs text-gray-400">Instant Estimate</span>
+                </div>
+
+                <div>
+                  <h2 class="font-serif text-2xl font-semibold text-white">AI Photo Instant Quote</h2>
+                  <p class="text-sm text-gray-300 mt-1.5 leading-relaxed">
+                    Snap or upload a photo of a leaking pipe, AC error code, or stained sofa. Get an instant price range &amp; required parts list before booking.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="openAIQuoteModal('pipe')" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gray-200 transition-colors">
+                    Leaking Pipe
+                  </button>
+                  <button type="button" onclick="openAIQuoteModal('ac')" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gray-200 transition-colors">
+                    AC Error E4
+                  </button>
+                  <button type="button" onclick="openAIQuoteModal('sofa')" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gray-200 transition-colors">
+                    Sofa Stain
+                  </button>
+                </div>
+
+                <button type="button" onclick="openAIQuoteModal()" class="w-full py-3.5 px-4 rounded-xl bg-gold hover:bg-gold-light text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-sm">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  Upload Photo for Instant Quote
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <div class="flex items-end justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-gold font-semibold">Curated Specialties</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian mt-1">Explore Categories</h2>
+          </div>
+          <button type="button" onclick="filterAndGoToServices('All')" class="text-sm font-medium text-obsidian hover:text-gold flex items-center gap-1 transition-colors">
+            View all <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <button type="button" onclick="filterAndGoToServices('AC & Appliances')" class="group text-left bg-white border border-gray-200 hover:border-obsidian rounded-2xl overflow-hidden transition-all hover:shadow-md flex flex-col justify-between">
+            <div class="w-full h-28 sm:h-32 overflow-hidden bg-alabaster">
+              <img src="imag/ac-repair.jpg" alt="AC & Appliances" onerror="this.src='https://placehold.co/600x400/F3F4F6/111827?text=AC+%26+Appliances'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-4">
+              <h3 class="font-semibold text-obsidian text-sm sm:text-base">AC &amp; Appliances</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Foam-jet service, gas refill</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="filterAndGoToServices('Deep Cleaning')" class="group text-left bg-white border border-gray-200 hover:border-obsidian rounded-2xl overflow-hidden transition-all hover:shadow-md flex flex-col justify-between">
+            <div class="w-full h-28 sm:h-32 overflow-hidden bg-alabaster">
+              <img src="imag/deep-cleaning.jpg" alt="Deep Cleaning" onerror="this.src='https://placehold.co/600x400/F3F4F6/111827?text=Deep+Cleaning'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-4">
+              <h3 class="font-semibold text-obsidian text-sm sm:text-base">Deep Cleaning</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Full home, sofa &amp; kitchen</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="filterAndGoToServices('Salon & Spa')" class="group text-left bg-white border border-gray-200 hover:border-obsidian rounded-2xl overflow-hidden transition-all hover:shadow-md flex flex-col justify-between">
+            <div class="w-full h-28 sm:h-32 overflow-hidden bg-alabaster">
+              <img src="imag/salon-spa.jpg" alt="Salon & Spa" onerror="this.src='https://placehold.co/600x400/F3F4F6/111827?text=Salon+%26+Spa'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-4">
+              <h3 class="font-semibold text-obsidian text-sm sm:text-base">Salon &amp; Spa</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Luxe facials &amp; grooming</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="filterAndGoToServices('Electrical')" class="group text-left bg-white border border-gray-200 hover:border-obsidian rounded-2xl overflow-hidden transition-all hover:shadow-md flex flex-col justify-between">
+            <div class="w-full h-28 sm:h-32 overflow-hidden bg-alabaster">
+              <img src="imag/electrical.jpg" alt="Electrical" onerror="this.src='https://placehold.co/600x400/F3F4F6/111827?text=Electrical'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-4">
+              <h3 class="font-semibold text-obsidian text-sm sm:text-base">Electrical</h3>
+              <p class="text-xs text-gray-500 mt-0.5">MCB, wiring &amp; smart fixtures</p>
+            </div>
+          </button>
+
+          <button type="button" onclick="filterAndGoToServices('Plumbing')" class="col-span-2 md:col-span-1 group text-left bg-white border border-gray-200 hover:border-obsidian rounded-2xl overflow-hidden transition-all hover:shadow-md flex flex-col justify-between">
+            <div class="w-full h-28 sm:h-32 overflow-hidden bg-alabaster">
+              <img src="imag/plumbing.jpg" alt="Plumbing" onerror="this.src='https://placehold.co/600x400/F3F4F6/111827?text=Plumbing'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            </div>
+            <div class="p-4">
+              <h3 class="font-semibold text-obsidian text-sm sm:text-base">Plumbing</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Leakage, fittings &amp; motors</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <div class="flex items-end justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-gold font-semibold">Your Trusted Circle</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian mt-1">Book Your Repeat Pros</h2>
+          </div>
+          <span class="text-xs text-gray-500 hidden sm:inline">Direct calendar access to technicians you have favorited</span>
+        </div>
+
+        <div id="repeat-pros-strip" class="flex gap-4 overflow-x-auto pb-2 no-scrollbar"></div>
+      </div>
+
+      <div class="rounded-3xl bg-gradient-to-br from-obsidian via-gray-900 to-obsidian text-white p-7 sm:p-10 border border-gray-800 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-72 h-72 bg-gold/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/20 text-gold-light text-xs font-semibold uppercase tracking-wider">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i> Concierge Exclusive
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold">Multi-Service Day Pass</h2>
+            <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+              Need an Electrician, Plumber, and Deep Cleaner? Bundle 3 specialists into one coordinated 4-hour block with a single unified checkout and <strong class="text-gold-light">flat 20% off</strong>.
+            </p>
+          </div>
+          <div class="shrink-0">
+            <button type="button" onclick="openDayPassModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-obsidian hover:bg-gold hover:text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              Build Your Day Pass
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="tab-services" class="tab-section hidden space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-gold font-semibold">Transparent Upfront Pricing</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1">Select Services</h2>
+        </div>
+
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+
+      <div id="services-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <section id="tab-tracker" class="tab-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-emerald-600 font-semibold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Dispatch
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1">Active Job Tracker</h2>
+        </div>
+
+        <button type="button" onclick="simulateNextTrackerStep()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white hover:bg-gray-800 text-sm font-medium flex items-center justify-center gap-2 transition-colors shadow-sm">
+          <i data-lucide="fast-forward" class="w-4 h-4 text-gold-light"></i>
+          Simulate Next Step
+        </button>
+      </div>
+
+      <div id="tracker-content" class="grid lg:grid-cols-12 gap-6"></div>
+    </section>
+
+    <section id="tab-vault" class="tab-section hidden space-y-8">
+      <div>
+        <span class="text-xs uppercase tracking-widest text-gold font-semibold">Digital Trust Ledger</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1">Service Vault &amp; Warranties</h2>
+        <p class="text-sm text-gray-500 mt-1">Every invoice, before/after photo, part serial number, and active warranty in one secure vault.</p>
+      </div>
+
+      <div id="vault-list" class="space-y-6"></div>
+    </section>
+
+    <section id="tab-membership" class="tab-section hidden space-y-8">
+      <div>
+        <span class="text-xs uppercase tracking-widest text-gold font-semibold">Annual Maintenance Concierge</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mt-1">AuraHome Black AMC</h2>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-gradient-to-br from-[#1A1A1A] via-[#111827] to-[#292012] text-white p-7 sm:p-8 border border-gold/40 shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[320px]">
+            <div class="absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-gold/20 blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-start justify-between relative z-10">
+              <div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="crown" class="w-5 h-5 text-gold-light"></i>
+                  <span class="text-xs uppercase tracking-[0.25em] text-gold-light font-semibold">AuraHome Black</span>
+                </div>
+                <h3 class="font-serif text-2xl font-semibold mt-2">Home Care AMC</h3>
+              </div>
+              <span id="amc-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-300 border border-white/20">
+                INACTIVE
+              </span>
+            </div>
+
+            <div class="space-y-4 relative z-10 my-6">
+              <div class="flex items-center justify-between text-sm border-b border-white/10 pb-3">
+                <span class="text-gray-400">Member Discount</span>
+                <span class="font-semibold text-gold-light">15% Off All Services</span>
+              </div>
+              <div class="flex items-center justify-between text-sm border-b border-white/10 pb-3">
+                <span class="text-gray-400">Convenience Fees</span>
+                <span class="font-semibold text-white">₹0 (Waived)</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-400">Annual Plan Price</span>
+                <span class="font-semibold text-white">₹2,999 / year</span>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex items-center justify-between pt-2 gap-3">
+              <span class="text-xs text-gray-400">Instant savings in Cart</span>
+              <button type="button" id="amc-toggle-btn" onclick="joinAMCMembership()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-white text-xs font-semibold transition-colors">
+                Join Membership (₹2,999)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 space-y-6">
+          <div>
+            <h3 class="font-serif text-xl font-semibold text-obsidian">Annual Plan Benefits Tracker</h3>
+            <p class="text-sm text-gray-500 mt-0.5">Scheduled maintenance included in your yearly membership.</p>
+          </div>
+
+          <div class="space-y-5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-obsidian flex items-center gap-2">
+                  <i data-lucide="wind" class="w-4 h-4 text-gold"></i> Quarterly AC Foam-Jet Servicing
+                </span>
+                <span class="text-gray-600 font-semibold">2 of 4 remaining</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-obsidian rounded-full" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-obsidian flex items-center gap-2">
+                  <i data-lucide="shield" class="w-4 h-4 text-gold"></i> Bi-Annual Herbal Pest Control
+                </span>
+                <span class="text-gray-600 font-semibold">1 of 2 remaining</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gold rounded-full" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-obsidian flex items-center gap-2">
+                  <i data-lucide="wrench" class="w-4 h-4 text-gold"></i> Free Diagnostic &amp; Safety Inspections
+                </span>
+                <span class="text-gray-600 font-semibold">3 of 4 remaining</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full" style="width: 75%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-gray-500">Next auto-scheduled AC check: <strong class="text-obsidian">15 Jan 2027</strong></div>
+            <button type="button" onclick="showToast('Priority AMC slot request sent to your concierge!')" class="px-4 py-2 rounded-xl border border-gray-200 hover:border-obsidian text-xs font-semibold text-obsidian transition-colors">
+              Schedule Included Visit
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 px-2 py-2">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" onclick="switchTab('home')" data-mobile-nav="home" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-gray-500">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        Home
+      </button>
+      <button type="button" onclick="switchTab('services')" data-mobile-nav="services" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-gray-500">
+        <i data-lucide="grid" class="w-5 h-5 mb-0.5"></i>
+        Services
+      </button>
+      <button type="button" onclick="switchTab('tracker')" data-mobile-nav="tracker" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-gray-500">
+        <i data-lucide="navigation" class="w-5 h-5 mb-0.5"></i>
+        Tracker
+      </button>
+      <button type="button" onclick="switchTab('vault')" data-mobile-nav="vault" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-gray-500">
+        <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i>
+        Vault
+      </button>
+      <button type="button" onclick="switchTab('membership')" data-mobile-nav="membership" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-gray-500">
+        <i data-lucide="crown" class="w-5 h-5 mb-0.5"></i>
+        AMC
+      </button>
+    </div>
+  </nav>
+
+  <div id="cart-drawer-backdrop" onclick="closeCartDrawer()" class="hidden fixed inset-0 bg-obsidian/40 backdrop-blur-sm z-50 transition-opacity"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-6 py-5 border-b border-gray-200 flex items-center justify-between">
+      <div>
+        <h3 class="font-serif text-xl font-semibold text-obsidian">Your Booking Bag</h3>
+        <p id="cart-location-sub" class="text-xs text-gray-500 mt-0.5">Service at Gandhinagar, GJ</p>
+      </div>
+      <button type="button" onclick="closeCartDrawer()" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="cart-drawer-body" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+    <div id="cart-drawer-footer" class="p-6 border-t border-gray-200 bg-alabaster"></div>
+  </aside>
+
+  <div id="ai-quote-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-gray-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-obsidian text-gold-light flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-serif text-lg font-semibold text-obsidian">AI Photo Instant Quote</h3>
+            <p class="text-xs text-gray-500">Upload an issue photo or test with a sample</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('ai-quote-modal')" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <label class="block border-2 border-dashed border-gray-200 hover:border-gold rounded-2xl p-6 text-center cursor-pointer transition-colors bg-alabaster">
+          <input type="file" accept="image/*" class="hidden" onchange="handleAIFileUpload(event)" />
+          <i data-lucide="upload-cloud" class="w-8 h-8 text-gold mx-auto mb-2"></i>
+          <p class="text-sm font-medium text-obsidian">Click to upload issue photo</p>
+          <p class="text-xs text-gray-400 mt-1">JPG, PNG up to 10MB</p>
+        </label>
+
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2.5">Or Try Realistic Samples</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="runAIDiagnosis('pipe')" class="p-2.5 rounded-xl border border-gray-200 hover:border-obsidian text-xs font-medium text-obsidian text-left transition-colors">
+              🚰 Leaking Pipe
+            </button>
+            <button type="button" onclick="runAIDiagnosis('ac')" class="p-2.5 rounded-xl border border-gray-200 hover:border-obsidian text-xs font-medium text-obsidian text-left transition-colors">
+              ❄️ AC Error E4
+            </button>
+            <button type="button" onclick="runAIDiagnosis('sofa')" class="p-2.5 rounded-xl border border-gray-200 hover:border-obsidian text-xs font-medium text-obsidian text-left transition-colors">
+              🛋️ Stained Sofa
+            </button>
+          </div>
+        </div>
+
+        <div id="ai-scanning-box" class="hidden relative rounded-2xl bg-obsidian text-white p-8 text-center overflow-hidden">
+          <div class="absolute left-0 right-0 h-1 bg-gold shadow-[0_0_15px_#B48A3E] animate-scan"></div>
+          <i data-lucide="scan-line" class="w-8 h-8 text-gold-light mx-auto mb-3 animate-pulse"></i>
+          <p class="text-sm font-medium">Analyzing visual issue &amp; matching local part pricing...</p>
+        </div>
+
+        <div id="ai-result-box" class="hidden rounded-2xl border border-gold/30 bg-gold-soft/50 p-5 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="daypass-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-gray-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-gold font-semibold">Flat 20% Bundle Savings</span>
+          <h3 class="font-serif text-xl font-semibold text-obsidian">Multi-Service Day Pass</h3>
+        </div>
+        <button type="button" onclick="closeModal('daypass-modal')" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <p class="text-sm text-gray-600">Select any <strong>3 specialists</strong> to arrive together in one coordinated 4-hour time block.</p>
+        <div id="daypass-options" class="space-y-2.5"></div>
+
+        <div class="rounded-2xl bg-alabaster border border-gray-200 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-500">Unified Day Pass Total (20% Off)</p>
+            <p id="daypass-price-display" class="text-xl font-bold text-obsidian">₹2,158</p>
+          </div>
+          <button type="button" onclick="addDayPassToCart()" class="px-5 py-3 rounded-xl bg-obsidian hover:bg-gray-800 text-white text-sm font-semibold transition-colors">
+            Add Day Pass to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="video-consult-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-gray-200 shadow-2xl overflow-hidden">
+      <div class="bg-obsidian text-white p-6 relative">
+        <button type="button" onclick="closeModal('video-consult-modal')" class="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Senior Master Tech Online
+        </span>
+        <h3 class="font-serif text-xl font-semibold mt-3">5-Min Live Video Consult</h3>
+        <p id="video-consult-service-name" class="text-xs text-gray-300 mt-1">Pre-visit diagnosis before dispatching a pro</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-alabaster border border-gray-200">
+          <div class="w-12 h-12 rounded-full bg-obsidian text-gold-light flex items-center justify-center font-serif font-bold text-lg">RK</div>
+          <div>
+            <p class="text-sm font-semibold text-obsidian">Rajesh Kulkarni</p>
+            <p class="text-xs text-gray-500">12 yrs exp · 4.96 ★ · Master Diagnostician</p>
+          </div>
+        </div>
+        <div class="text-xs text-gray-600 space-y-1.5">
+          <p class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Exact fault identification over live camera</p>
+          <p class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Fee (₹99) is 100% adjusted if you book the repair</p>
+        </div>
+        <button type="button" onclick="startSimulatedVideoConsult()" class="w-full py-3.5 rounded-xl bg-obsidian hover:bg-gray-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="video" class="w-4 h-4 text-gold-light"></i>
+          Start 5-Min Video Call Now (₹99)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoice-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-gray-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="font-serif text-lg font-semibold text-obsidian">Digital Tax Invoice</h3>
+        <button type="button" onclick="closeModal('invoice-modal')" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="invoice-modal-body" class="p-6 space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
