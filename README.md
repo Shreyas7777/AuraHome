@@ -5,7 +5,7 @@ A luxury home services and concierge web application featuring upfront pricing, 
 Built with a dual-mode architecture that runs as a static demo on GitHub Pages (`localStorage`) and as a full-stack PHP/MySQL application on XAMPP.
 
 **Live Storefront:** [shreyas7777.github.io/AuraHome](https://shreyas7777.github.io/AuraHome/)  
-**Live Admin Dashboard (Demo):** [shreyas7777.github.io/AuraHome/admin](https://shreyas7777.github.io/AuraHome/admin/)
+**Live Admin Dashboard (Demo):** [shreyas7777.github.io/AuraHome/admin/](https://shreyas7777.github.io/AuraHome/admin/)
 
 > **Tip for Reviewers:** Place a test booking on the main site, then open the Admin Dashboard link above to see your booking, OTP codes, and revenue KPIs update in real time.
 
